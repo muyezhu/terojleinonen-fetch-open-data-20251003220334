@@ -13,15 +13,35 @@ import Link from 'next/link';
 export default function VillainListClient({ initialVillains }) {
   // State variable for the search term
   const [searchTerm, setSearchTerm] = useState('');
+  // State variable for the sort order (asc = A-Z, desc = Z-A)
+  const [sortOrder, setSortOrder] = useState('asc');
   const router = useRouter();
 
-  // Memoized variable for filtered villains based on the search term
+  // Memoized variable for filtered and sorted villains
   const filteredVillains = useMemo(() => {
     if (!initialVillains || !initialVillains.data) return [];
-    return initialVillains.data.filter(villain =>
+    
+    // First, filter villains based on search term
+    let filtered = initialVillains.data.filter(villain =>
       villain.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [initialVillains, searchTerm]);
+    
+    // Then, sort the filtered results
+    filtered.sort((a, b) => {
+      if (sortOrder === 'asc') {
+        return a.name.localeCompare(b.name);
+      } else {
+        return b.name.localeCompare(a.name);
+      }
+    });
+    
+    return filtered;
+  }, [initialVillains, searchTerm, sortOrder]);
+
+  // Function to toggle sort order
+  const toggleSortOrder = () => {
+    setSortOrder(prevOrder => prevOrder === 'asc' ? 'desc' : 'asc');
+  };
 
   // Function to handle selecting and navigating to a random villain
   const handleRandomVillain = () => {
@@ -66,15 +86,24 @@ export default function VillainListClient({ initialVillains }) {
   return (
     <div className="px-8 py-12">
 
-      {/* Search input */}
+      {/* Search input and Sort button */}
       <div className="controls-container mb-4 p-4 bg-[var(--background-color)] rounded-lg shadow">
-         <input
-             type="text"
-             placeholder="Search villains..."
-             className="w-full p-2 rounded bg-[var(--background-color)] text-[var(--text-color)] border border-[var(--accent-color)] focus:border-[var(--hover-accent-color)] focus:ring-1 focus:ring-[var(--hover-accent-color)]"
-             value={searchTerm}
-             onChange={(e) => setSearchTerm(e.target.value)}
-         />
+         <div className="flex gap-4 items-center">
+           <input
+               type="text"
+               placeholder="Search villains..."
+               className="flex-1 p-2 rounded bg-[var(--background-color)] text-[var(--text-color)] border border-[var(--accent-color)] focus:border-[var(--hover-accent-color)] focus:ring-1 focus:ring-[var(--hover-accent-color)]"
+               value={searchTerm}
+               onChange={(e) => setSearchTerm(e.target.value)}
+           />
+           <button
+               onClick={toggleSortOrder}
+               className="px-4 py-2 bg-[var(--accent-color)] text-white rounded hover:bg-[var(--hover-accent-color)] transition-colors font-medium"
+               title={`Sort ${sortOrder === 'asc' ? 'Z to A' : 'A to Z'}`}
+           >
+               Sort {sortOrder === 'asc' ? 'A-Z' : 'Z-A'}
+           </button>
+         </div>
      </div>
 
       {/* Villains List Display */}
