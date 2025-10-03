@@ -13,15 +13,26 @@ import Link from 'next/link';
 export default function VillainListClient({ initialVillains }) {
   // State variable for the search term
   const [searchTerm, setSearchTerm] = useState('');
+   const [sortOrder, setSortOrder] = useState('asc'); // 'asc' for A-Z, 'desc' for Z-A
   const router = useRouter();
 
   // Memoized variable for filtered villains based on the search term
   const filteredVillains = useMemo(() => {
     if (!initialVillains || !initialVillains.data) return [];
-    return initialVillains.data.filter(villain =>
+    
+    let sortedVillains = [...initialVillains.data];
+
+    // Sorting logic
+    if (sortOrder === 'asc') {
+      sortedVillains.sort((a, b) => a.name.localeCompare(b.name));
+    } else {
+      sortedVillains.sort((a, b) => b.name.localeCompare(a.name));
+    }
+
+    return sortedVillains.filter(villain =>
       villain.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
-  }, [initialVillains, searchTerm]);
+  }, [initialVillains, searchTerm, sortOrder]);
 
   // Function to handle selecting and navigating to a random villain
   const handleRandomVillain = () => {
@@ -75,6 +86,12 @@ export default function VillainListClient({ initialVillains }) {
              value={searchTerm}
              onChange={(e) => setSearchTerm(e.target.value)}
          />
+         <button
+            onClick={() => setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc')}
+            className="mt-2 w-full p-2 rounded bg-[var(--accent-color)] text-[var(--background-color)] hover:bg-[var(--hover-accent-color)] transition-colors"
+        >
+            Sort by Name ({sortOrder === 'asc' ? 'A-Z' : 'Z-A'})
+        </button>
      </div>
 
       {/* Villains List Display */}
