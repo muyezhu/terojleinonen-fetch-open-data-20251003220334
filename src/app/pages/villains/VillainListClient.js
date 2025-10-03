@@ -13,6 +13,7 @@ import Link from 'next/link';
 export default function VillainListClient({ initialVillains }) {
   // State variable for the search term
   const [searchTerm, setSearchTerm] = useState('');
+  const [sortOrder, setSortOrder] = useState('asc');
   const router = useRouter();
 
   // Memoized variable for filtered villains based on the search term
@@ -22,6 +23,20 @@ export default function VillainListClient({ initialVillains }) {
       villain.name.toLowerCase().includes(searchTerm.toLowerCase())
     );
   }, [initialVillains, searchTerm]);
+
+  const sortedVillains = useMemo(() => {
+    const villainsToSort = [...filteredVillains];
+    return villainsToSort.sort((a, b) => {
+      if (sortOrder === 'asc') {
+        return a.name.localeCompare(b.name);
+      }
+      return b.name.localeCompare(a.name);
+    });
+  }, [filteredVillains, sortOrder]);
+
+  const toggleSortOrder = () => {
+    setSortOrder(prevOrder => (prevOrder === 'asc' ? 'desc' : 'asc'));
+  };
 
   // Function to handle selecting and navigating to a random villain
   const handleRandomVillain = () => {
@@ -67,20 +82,27 @@ export default function VillainListClient({ initialVillains }) {
     <div className="px-8 py-12">
 
       {/* Search input */}
-      <div className="controls-container mb-4 p-4 bg-[var(--background-color)] rounded-lg shadow">
+      <div className="controls-container mb-4 p-4 bg-[var(--background-color)] rounded-lg shadow flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
          <input
              type="text"
              placeholder="Search villains..."
-             className="w-full p-2 rounded bg-[var(--background-color)] text-[var(--text-color)] border border-[var(--accent-color)] focus:border-[var(--hover-accent-color)] focus:ring-1 focus:ring-[var(--hover-accent-color)]"
+             className="w-full md:max-w-xs p-2 rounded bg-[var(--background-color)] text-[var(--text-color)] border border-[var(--accent-color)] focus:border-[var(--hover-accent-color)] focus:ring-1 focus:ring-[var(--hover-accent-color)]"
              value={searchTerm}
              onChange={(e) => setSearchTerm(e.target.value)}
          />
+         <button
+             type="button"
+             onClick={toggleSortOrder}
+             className="self-start md:self-auto px-4 py-2 rounded bg-[var(--accent-color)] text-white hover:bg-[var(--hover-accent-color)] transition-colors"
+         >
+             Sort {sortOrder === 'asc' ? 'A → Z' : 'Z → A'}
+         </button>
      </div>
 
       {/* Villains List Display */}
       {/* Renders the list of filtered villains */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-         {filteredVillains.map(villain => (
+         {sortedVillains.map(villain => (
              <div key={villain.id} className="p-4 bg-[var(--background-color)] rounded-lg shadow border border-[var(--accent-color)] hover:border-[var(--hover-accent-color)] transition-colors">
                  <h2 className="text-xl font-semibold text-[var(--accent-color)] hover:text-[var(--hover-accent-color)]">
                      <Link href={`/pages/villains/${villain.id}`}>
